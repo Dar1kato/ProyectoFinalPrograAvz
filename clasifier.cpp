@@ -1,52 +1,15 @@
-#include <string>
+// Librerías normales
 #include <iostream>
+#include <string>
 #include <cstdlib>
 #include <cstdint>
 #include <cmath>
-#include <filesystem>
-#include <sys/types.h>
 
 // Librería para leer imágenes
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
 using namespace std;
-
-struct maxMin {
-    uint8_t maxRed;
-    uint8_t minRed;
-    uint8_t maxGreen;
-    uint8_t minGreen;
-    uint8_t maxBlue;
-    uint8_t minBlue;
-};
-
-maxMin boxValues {
-    205,
-    150,
-    168,
-    127,
-    137,
-    89
-};
-
-maxMin tinValues {
-    184,
-    105,
-    186,
-    111,
-    183,
-    111
-};
-
-maxMin glassValues {
-    210,
-    125,
-    243,
-    126,
-    221,
-    125
-};
 
 // clase para sonidos
 class SoundPlayer {
@@ -75,43 +38,7 @@ public:
     bool isWhitePixel(uint8_t r, uint8_t g, uint8_t b) {
         return (r > 240 && g > 240 && b > 240);
     }
-    
-    bool isBlackPixel(uint8_t r, uint8_t g, uint8_t b) {
-        return (r < 20 && g < 20 && b < 20);
-    }
-    
-    bool inBoxRange(uint8_t r, uint8_t g, uint8_t b) {
-        bool red = r < boxValues.maxRed && r > boxValues.minRed;
-        bool green = g < boxValues.maxGreen && g > boxValues.minGreen;
-        bool blue = b < boxValues.maxBlue && b > boxValues.minBlue;
         
-        return red && green && blue;
-    }
-    
-    bool inTinRange(uint8_t r, uint8_t g, uint8_t b) {
-        bool red = r < tinValues.maxRed && r > tinValues.minRed;
-        bool green = g < tinValues.maxGreen && g > tinValues.minGreen;
-        bool blue = b < tinValues.maxBlue && b > tinValues.minBlue;
-        
-        return red && green && blue;
-    }
-    
-    bool inGlassRange(uint8_t r, uint8_t g, uint8_t b) {
-        bool red = r < glassValues.maxRed && r > glassValues.minRed;
-        bool green = g < glassValues.maxGreen && g > glassValues.minGreen;
-        bool blue = b < glassValues.maxBlue && b > glassValues.minBlue;
-        
-        return red && green && blue;
-    }
-    
-    string getWinner() {
-        if (boxPixels   > tinPixels && boxPixels   > glassPixels && boxPixels   > plasticPixels) return "Cartón";
-        if (tinPixels   > boxPixels && tinPixels   > glassPixels && tinPixels   > plasticPixels) return "Lata";
-        if (glassPixels > boxPixels && glassPixels > tinPixels   && glassPixels > plasticPixels) return "Vídrio";
-        return "Plástico";
-    }
-
-    
     // Constructor
     MaterialAnalizer(){}
 
@@ -122,43 +49,56 @@ public:
             uint8_t g = image[i + 1];
             uint8_t b = image[i + 2];    
         
-            if (isWhitePixel(r, g, b) || isBlackPixel(r, g, b)) {
+            if (isWhitePixel(r, g, b)) {
                 continue;
             }
+
+            int boxDistance = colorDistance(r, g, b, 177, 147, 116);
+            int glassDistance = colorDistance(r, g, b, 160, 185, 180);
+            int tinDistance = colorDistance(r, g, b, 136, 138, 135);
             
-            if (inBoxRange(r, g, b)) boxPixels++;
-            else if (inTinRange(r,g, b)) tinPixels++;
-            else if (inGlassRange(r, g, b)) glassPixels++;
-            else plasticPixels++;
-        }
-        
-        cout << getWinner() << endl;
+            int minDist = min(min(boxDistance, glassDistance), tinDistance);
+
+            if (minDist == boxDistance && boxDistance < 47)
+                boxPixels++;
+            else if (minDist == glassDistance && glassDistance < 91)
+                glassPixels++;
+            else if (minDist == tinDistance && tinDistance < 160)
+                tinPixels++;
+            else
+                plasticPixels++;
+        }   
+
+        cout << "Píxeles de cartón: " << boxPixels << endl;
+        cout << "Píxeles de lata: " << tinPixels << endl;
+        cout << "Píxeles de vídrio: " << glassPixels << endl;
+        cout << "Píxeles de plástico: " << plasticPixels << endl;
     }
 };
 
 // clase para imágenes
 class Image {
 private:
-    string file;
+    string filename;
     int width, height, bpp;
     uint8_t* data;
 
 public:
-    Image(const string& path)
-        : file(path), width(0), height(0), bpp(0), data(NULL)
+    Image(const string& name)
+        : filename(name + ".png"), width(0), height(0), bpp(0), data(NULL)
     {}
 
     bool load() {
-        data = stbi_load(file.c_str(), &width, &height, &bpp, 3);
+        data = stbi_load(filename.c_str(), &width, &height, &bpp, 3);
         if (!data) {
-            cerr << "Error al cargar la imagen: " << endl;
+            cerr << "Error al cargar la imagen: " << filename << endl;
             return false;
         }
         return true;
     }
 
     void show() const {
-        string openCommand = "open \"" + file + "\"";
+        string openCommand = "open \"" + filename + "\"";
         system(openCommand.c_str());
     }
 
@@ -179,21 +119,17 @@ public:
 class ImageProcessor {
 public:
     void run() {
-        for (const auto & entry : filesystem::directory_iterator("imagenes")) {
+        string name;
+        cout << "Ingresa el nombre de la foto (sin extensión): ";
+        getline(cin, name);
 
-            cout << entry.path().string() << endl;
-            Image image(entry.path().string());
+        Image image(name);
+        image.show();
 
-            if (!image.load()) {
-                cerr << "No se pudo cargar " << entry.path() << endl;
-                continue;
-            }
+        if (!image.load()) return;
 
-            MaterialAnalizer analyzer;
-            analyzer.analyze(image.getData(), image.getWidth(), image.getHeight());
-
-            cout << endl;
-        }
+        MaterialAnalizer analyzer;
+        analyzer.analyze(image.getData(), image.getWidth(), image.getHeight());
     }
 };
 
