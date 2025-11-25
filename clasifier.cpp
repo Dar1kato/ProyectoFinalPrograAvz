@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <cstdint>
 #include <cmath>
+#include "rgbdata.h"
 
 // Librería para leer imágenes
 #define STB_IMAGE_IMPLEMENTATION
@@ -11,7 +12,7 @@
 
 using namespace std;
 
-// clase para sonidos
+// clase para sonidos1
 class SoundPlayer {
 public:
     static void playSound(const string& filename) {
@@ -22,11 +23,11 @@ public:
 
 // clase para analizar imagen
 class MaterialAnalizer {
-private:
     int boxPixels = 0;
     int tinPixels = 0;
     int glassPixels = 0;
     int plasticPixels = 0;
+    RGBData imageValues;
 
 public:
     // Distancia euclidiana
@@ -38,41 +39,59 @@ public:
     bool isWhitePixel(uint8_t r, uint8_t g, uint8_t b) {
         return (r > 240 && g > 240 && b > 240);
     }
+
+    // Determinar si un pixel es negro para el filtro de ruido
+    bool isBlackPixel(uint8_t r, uint8_t g, uint8_t b) {
+        return (r < 20 && g < 20 && b < 20);
+    }
         
     // Constructor
     MaterialAnalizer(){}
 
     // Analiza la imagen
-    void analyze(uint8_t* image, int width, int height) {
+    RGBData getAverageRGB(uint8_t* image, int width, int height) {
+        long total_r = 0;
+        long total_g = 0;
+        long total_b = 0;
+        long total_valid = 0;
+
+        // Iterrar por cada pixel de la imagen para obtener sus colores
         for (int i = 0; i < width * height * 3; i += 3) {
             uint8_t r = image[i];
             uint8_t g = image[i + 1];
-            uint8_t b = image[i + 2];    
-        
-            if (isWhitePixel(r, g, b)) {
+            uint8_t b = image[i + 2];
+           
+            // Filtro de blancos (para fondo)
+            if (isWhitePixel(r, g, b) || isBlackPixel(r, g, b)) {
                 continue;
             }
+           
+            // Obtener los valores totales para cada RGB
+            total_r += r;
+            total_g += g;
+            total_b += b;
+            total_valid++;
+        }
 
-            int boxDistance = colorDistance(r, g, b, 177, 147, 116);
-            int glassDistance = colorDistance(r, g, b, 160, 185, 180);
-            int tinDistance = colorDistance(r, g, b, 136, 138, 135);
-            
-            int minDist = min(min(boxDistance, glassDistance), tinDistance);
+        return {
+                total_r / total_valid,
+                total_g / total_valid,
+                total_b / total_valid
+            };
+    }
 
-            if (minDist == boxDistance && boxDistance < 47)
-                boxPixels++;
-            else if (minDist == glassDistance && glassDistance < 91)
-                glassPixels++;
-            else if (minDist == tinDistance && tinDistance < 160)
-                tinPixels++;
-            else
-                plasticPixels++;
-        }   
+    void analyzeImage(uint8_t* image, int width, int height) {
+        RGBData imageRGB = getAverageRGB(image, width, height);
 
-        cout << "Píxeles de cartón: " << boxPixels << endl;
-        cout << "Píxeles de lata: " << tinPixels << endl;
-        cout << "Píxeles de vídrio: " << glassPixels << endl;
-        cout << "Píxeles de plástico: " << plasticPixels << endl;
+        int boxDistance = colorDistance(imageRGB.r, imageRGB.g, imageRGB.b, 177, 147, 116);
+        int tinDistance = colorDistance(imageRGB.r, imageRGB.g, imageRGB.b, 136, 138, 135);
+        int glasDistance = colorDistance(imageRGB.r, imageRGB.g, imageRGB.b, 165, 194, 183);
+
+        cout << "Valores RGB promedio: " << endl;
+        cout << "R: " << imageRGB.r << " | G: " << imageRGB.g << " | B: " << imageRGB.b << endl;
+        cout << "Distancia al carton: " << boxDistance << endl;
+        cout << "Distancia a la lata: " << tinDistance << endl;
+        cout << "Distancia al vidrio: " << glasDistance << endl;
     }
 };
 
@@ -129,7 +148,7 @@ public:
         if (!image.load()) return;
 
         MaterialAnalizer analyzer;
-        analyzer.analyze(image.getData(), image.getWidth(), image.getHeight());
+        analyzer.analyzeImage(image.getData(), image.getWidth(), image.getHeight());
     }
 };
 

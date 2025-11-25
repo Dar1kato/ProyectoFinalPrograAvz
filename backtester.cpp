@@ -171,47 +171,43 @@ class BackTester {
                 getAverageBlue()
             };
         }
-
-        void backtest() {
-            BackTester btCarton, btLata, btVidrio;
-
-            // Procesar las imagenes a los objetos de prueba
-            btCarton.processFiles("backtest/carton");
-            btVidrio.processFiles("backtest/vidrio");
-            btLata.processFiles("backtest/lata");
-
-            // Test de Carton
-            cout << "Colores promedio del test de Cartón: " << endl;
-            cout << "R: " << btCarton.getAverageRed() << " | G: " << btCarton.getAverageGreen() << " | B: " << btCarton.getAverageBlue() << endl;
-            cout << "Valores Máximos Cartón: " << endl;
-            cout << "R: " << btCarton.getMaxThreshold().r << " | G: " << btCarton.getMaxThreshold().g << " | B: " << btCarton.getMaxThreshold().b << endl;
-            cout << "Valores Minimos Cartón: " << endl;
-            cout << "R: " << btCarton.getMinThreshold().r << " | G: " << btCarton.getMinThreshold().g << " | B: " << btCarton.getMinThreshold().b << endl << endl;
-            btCarton.writeResults(btCarton.getAverageRGB(), "backtestCarton.txt");
-
-            // Test de Lata
-            cout << "Colores promedio del test de Lata: " << endl;
-            cout << "R: " << btLata.getAverageRed() << " | G: " << btLata.getAverageGreen() << " | B: " << btLata.getAverageBlue() << endl;
-            cout << "Valores Máximos Lata: " << endl;
-            cout << "R: " << btLata.getMaxThreshold().r << " | G: " << btLata.getMaxThreshold().g << " | B: " << btLata.getMaxThreshold().b << endl;
-            cout << "Valores Minimos lata: " << endl;
-            cout << "R: " << btLata.getMinThreshold().r << " | G: " << btLata.getMinThreshold().g << " | B: " << btLata.getMinThreshold().b << endl << endl;
-            btLata.writeResults(btLata.getAverageRGB(), "backtestLata.txt");
-
-            // Test de Vidrio
-            cout << "Colores promedio del test de Vidrio: " << endl;
-            cout << "R: " << btVidrio.getAverageRed() << " | G: " << btVidrio.getAverageGreen() << " | B: " << btVidrio.getAverageBlue() << endl;
-            cout << "Valores Máximos Vidrio: " << endl;
-            cout << "R: " << btVidrio.getMaxThreshold().r << " | G: " << btVidrio.getMaxThreshold().g << " | B: " << btVidrio.getMaxThreshold().b << endl;
-            cout << "Valores Minimos Vidrio: " << endl;
-            cout << "R: " << btVidrio.getMinThreshold().r << " | G: " << btVidrio.getMinThreshold().g << " | B: " << btVidrio.getMinThreshold().b << endl << endl;
-            btVidrio.writeResults(btVidrio.getAverageRGB(), "backtestVidrio.txt");
-        }
 };
 
 int main() {
-	BackTester b;
-	b.backtest();
+    BackTester btCarton, btLata, btVidrio;
+
+	// Procesar las imagenes a los objetos de prueba
+    btCarton.processFiles("backtest/carton");
+    btVidrio.processFiles("backtest/vidrio");
+    btLata.processFiles("backtest/lata");
+
+    // Test de Carton
+    cout << "Colores promedio del test de Cartón: " << endl;
+    cout << "R: " << btCarton.getAverageRed() << " | G: " << btCarton.getAverageGreen() << " | B: " << btCarton.getAverageBlue() << endl;
+    cout << "Distancia promedio:" << endl;
+    cout << "Valores Máximos Cartón: " << endl;
+    cout << "R: " << btCarton.getMaxThreshold().r << " | G: " << btCarton.getMaxThreshold().g << " | B: " << btCarton.getMaxThreshold().b << endl;
+    cout << "Valores Minimos Cartón: " << endl;
+    cout << "R: " << btCarton.getMinThreshold().r << " | G: " << btCarton.getMinThreshold().g << " | B: " << btCarton.getMinThreshold().b << endl << endl;
+    btCarton.writeResults(btCarton.getAverageRGB(), "backtestCarton.txt");
+
+    // Test de Lata
+    cout << "Colores promedio del test de Lata: " << endl;
+    cout << "R: " << btLata.getAverageRed() << " | G: " << btLata.getAverageGreen() << " | B: " << btLata.getAverageBlue() << endl;
+    cout << "Valores Máximos Lata: " << endl;
+    cout << "R: " << btLata.getMaxThreshold().r << " | G: " << btLata.getMaxThreshold().g << " | B: " << btLata.getMaxThreshold().b << endl;
+    cout << "Valores Minimos lata: " << endl;
+    cout << "R: " << btLata.getMinThreshold().r << " | G: " << btLata.getMinThreshold().g << " | B: " << btLata.getMinThreshold().b << endl << endl;
+    btLata.writeResults(btLata.getAverageRGB(), "backtestLata.txt");
+    
+    // Test de Vidrio
+    cout << "Colores promedio del test de Vidrio: " << endl;
+    cout << "R: " << btVidrio.getAverageRed() << " | G: " << btVidrio.getAverageGreen() << " | B: " << btVidrio.getAverageBlue() << endl;
+    cout << "Valores Máximos Vidrio: " << endl;
+    cout << "R: " << btVidrio.getMaxThreshold().r << " | G: " << btVidrio.getMaxThreshold().g << " | B: " << btVidrio.getMaxThreshold().b << endl;
+    cout << "Valores Minimos Vidrio: " << endl;
+    cout << "R: " << btVidrio.getMinThreshold().r << " | G: " << btVidrio.getMinThreshold().g << " | B: " << btVidrio.getMinThreshold().b << endl << endl;
+    btVidrio.writeResults(btVidrio.getAverageRGB(), "backtestVidrio.txt");
 
 	return 0;
 }
