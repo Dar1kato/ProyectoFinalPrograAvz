@@ -5,14 +5,17 @@
 #include <cstdint>
 #include <cmath>
 #include "rgbdata.h"
+#include <filesystem>
 
-// Librería para leer imágenes
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
 using namespace std;
 
-// clase para sonidos1
+/**
+ * Clase para reproducir sonidoe
+ * 
+ */
 class SoundPlayer {
 public:
     static void playSound(const string& filename) {
@@ -21,7 +24,7 @@ public:
     }
 }; 
 
-// clase para analizar imagen
+
 class MaterialAnalizer {
     int boxPixels = 0;
     int tinPixels = 0;
@@ -80,6 +83,12 @@ public:
             };
     }
 
+    string getWinner(int boxValue, int tinValue, int glassValue) {
+        if (boxValue < tinValue && boxValue < glassValue) return "Cartón";
+        else if (tinValue < boxValue && tinValue < glassValue) return "Lata";
+        else if (glassValue < boxValue && glassValue < tinValue) return "Vídrio";
+    }
+
     void analyzeImage(uint8_t* image, int width, int height) {
         RGBData imageRGB = getAverageRGB(image, width, height);
 
@@ -89,9 +98,7 @@ public:
 
         cout << "Valores RGB promedio: " << endl;
         cout << "R: " << imageRGB.r << " | G: " << imageRGB.g << " | B: " << imageRGB.b << endl;
-        cout << "Distancia al carton: " << boxDistance << endl;
-        cout << "Distancia a la lata: " << tinDistance << endl;
-        cout << "Distancia al vidrio: " << glasDistance << endl;
+        cout << "Material detectado: " << getWinner(boxDistance, tinDistance, glasDistance) << endl;
     }
 };
 
@@ -104,7 +111,8 @@ private:
 
 public:
     Image(const string& name)
-        : filename(name + ".png"), width(0), height(0), bpp(0), data(NULL)
+        //: filename(name + ".png"), width(0), height(0), bpp(0), data(NULL)
+        : filename(name), width(0), height(0), bpp(0), data(NULL)
     {}
 
     bool load() {
@@ -137,7 +145,7 @@ public:
 // clase principal
 class ImageProcessor {
 public:
-    void run() {
+    void runTest() {
         string name;
         cout << "Ingresa el nombre de la foto (sin extensión): ";
         getline(cin, name);
@@ -150,9 +158,26 @@ public:
         MaterialAnalizer analyzer;
         analyzer.analyzeImage(image.getData(), image.getWidth(), image.getHeight());
     }
+
+    void run() {
+        for (const auto & entry : filesystem::directory_iterator("imagenes")) {
+
+            cout << entry.path().string() << endl;
+            Image image(entry.path().string());
+
+            if (!image.load()) {
+                cerr << "No se pudo cargar " << entry.path() << endl;
+                continue;
+            }
+
+            MaterialAnalizer analyzer;
+            analyzer.analyzeImage(image.getData(), image.getWidth(), image.getHeight());
+
+            cout << endl;
+        }
+    }
 };
 
-// main
 int main() {
     ImageProcessor app;
     app.run();
