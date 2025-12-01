@@ -12,7 +12,7 @@
 
 using namespace std;
 
-const int GLOBAL_TEST_SIZE = 5; // Variable para controlar el tamaño de las muestras para el backtest (sugerencia minima de 5)
+const int GLOBAL_TEST_SIZE = 5;  // Variable para controlar el tamaño de las muestras para el backtest (sugerencia minima de 5)
 
 class BackTester {
     RGBData samples[GLOBAL_TEST_SIZE];  // Lista de muestras de imagenes

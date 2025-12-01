@@ -5,7 +5,6 @@
 #include <cmath>
 #include "rgbdata.h"
 #include <filesystem>
-#include <vector>
 
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
@@ -133,6 +132,7 @@ public:
         else if (boxValue < tinValue && boxValue < glassValue) return "Cartón";         // Evaluar si es Carton
         else if (tinValue < boxValue && tinValue < glassValue) return "Lata";           // Evaluar si es Lata
         else if (glassValue < boxValue && glassValue < tinValue) return "Vídrio";       // Evaluar si es Vidrio
+        else return "Error";
     }
 
 
@@ -203,7 +203,7 @@ public:
 
     void run() {
         // Iterar por los archivos de la carpeta de imagens (sacado de StackOverflow)
-        for (const auto & entry : filesystem::directory_iterator("imagenes")) {
+        for (const auto & entry : filesystem::directory_iterator("/imagenes")) {
             cout << entry.path().string() << endl;
             Image image(entry.path().string());
 
