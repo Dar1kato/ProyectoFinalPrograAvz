@@ -11,6 +11,10 @@
 
 using namespace std;
 
+void clear() {
+    system("clear");
+}
+
 // Clase para reproducción de sonidos
 class SoundPlayer {
 public:
@@ -188,12 +192,12 @@ public:
 // Clase principal
 class ImageProcessor {
 public:
-    void runTest() {
+    void processImage() {
         string name;
-        cout << "Ingresa el nombre de la foto (sin extensión): ";
-        getline(cin, name);
+        cout << "Ingresa nombre de la imagen (sin extensión): ";
+        cin >> name;
 
-        Image image(name );
+        Image image(name + ".png");
 
         if (!image.load()) return;
 
@@ -201,24 +205,28 @@ public:
         analyzer.analyzeImage(image.getData(), image.getWidth(), image.getHeight());
     }
 
+
     void run() {
-        // Iterar por los archivos de la carpeta de imagens (sacado de StackOverflow)
-        for (const auto & entry : filesystem::directory_iterator("/imagenes")) {
-            cout << entry.path().string() << endl;
-            Image image(entry.path().string());
+        cout << "1. Analizár imagen" << endl;
+        cout << "0. Salir" << endl;
 
-            if (!image.load()) return;
+        int choice;
+        cout << "Ingrese su opción: ";
+        cin >> choice;
 
-            MaterialAnalizer analyzer;
-            analyzer.analyzeImage(image.getData(), image.getWidth(), image.getHeight());
+        switch(choice) {
+            case 1:
+                processImage();
+                break;
 
-            cout << endl;
+            case 0:
+                return;
         }
     }
 };
 
 int main() {
     ImageProcessor app;
+
     app.run();
-    return 0;
 }

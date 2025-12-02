@@ -230,5 +230,4 @@ int main() {
     // Test de Plástico
     cout << "Test de Plástico: " << endl;
     cout << "Varianza promedio: " << btPlastico.getAverageVariance() << endl;
-	return 0;
 }
